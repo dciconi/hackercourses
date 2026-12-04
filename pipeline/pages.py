@@ -586,9 +586,12 @@ def about_page(meta):
          "distribution": [{"@type": "DataDownload", "encodingFormat": "text/plain",
                            "contentUrl": f"{BASE}/llms-full.txt"}]}]}
     if reddit:
+        # CreativeWork, not Dataset: Google validates nested Datasets in full (description, license, creator),
+        # and the API and the Reddit dump publish no license to give.
         ld["@graph"][1]["isBasedOn"] = (
-            [{"@type": "Dataset", "name": name, "url": link} for name, link, _ in HN_CREDITS]
-            + [{"@type": "Dataset", "name": "Subreddit comments/submissions 2005-06 to 2023-12 (Watchful1)",
+            [{"@type": "CreativeWork", "name": name, "url": link} | ({"license": lic} if lic else {})
+             for name, link, lic in HN_CREDITS]
+            + [{"@type": "CreativeWork", "name": "Subreddit comments/submissions 2005-06 to 2023-12 (Watchful1)",
                 "url": REDDIT_DUMP}])
     reddit_section = reddit_about(meta) if reddit else ""
     reddit_note = ' Reddit has its own list; see <a href="#reddit">Reddit</a> below.' if reddit else ""
